@@ -1,16 +1,11 @@
 Name:           seahorse-nautilus
-Version:        3.8.0
+Version:        3.11.92
 %global         release_version %(echo %{version} | awk -F. '{print $1"."$2}')
-Release:        5%{?dist}
+Release:        11%{?dist}
 Summary:        PGP encryption and signing for nautilus
 License:        GPLv2+
 URL:            https://live.gnome.org/Seahorse
 Source0:        http://ftp.gnome.org/pub/gnome/sources/%{name}/%{release_version}/%{name}-%{version}.tar.xz
-
-# improve man page
-Patch0: seahorse-tool-man.patch
-# rhbz#1093123
-Patch1: Add-correct-flag-for-reaping-the-progress-child.patch
 
 BuildRequires:  gtk3-devel
 BuildRequires:  desktop-file-utils
@@ -33,17 +28,15 @@ and decryption of OpenPGP files using GnuPG.
 
 %prep
 %setup -q
-%patch0 -p1 -b .man
-%patch1 -p1 -b .sigchld
 
 
 %build
-%configure --disable-silent-rules
+%configure --disable-silent-rules --disable-gpg-check
 make %{?_smp_mflags}
 
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
+%make_install
 
 desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/seahorse-pgp-encrypted.desktop
 desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/seahorse-pgp-keys.desktop
@@ -65,7 +58,8 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 
 
 %files -f %{name}.lang
-%doc AUTHORS COPYING NEWS README THANKS
+%license COPYING
+%doc AUTHORS NEWS README THANKS
 %{_bindir}/seahorse-tool
 %{_libdir}/nautilus/extensions-3.0/libnautilus-seahorse.so
 %{_datadir}/applications/*.desktop
@@ -76,6 +70,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 
 
 %changelog
+* Wed Jun 06 2018 Richard Hughes <rhughes@redhat.com> - 3.11.92-11
+- Update to 3.11.92
+- Resolves: #1569784
+
 * Fri May  2 2014 Rui Matos <rmatos@redhat.com> - 3.8.0-5
 - Fix for "seahorse-nautilus broken by glib2 regression related to
   SIGCHLD warnings"
